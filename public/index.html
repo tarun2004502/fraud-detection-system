@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fraud Detection System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .status {
+            display: inline-block;
+            background: #4CAF50;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .status.error {
+            background: #f44336;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result-box {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 5px;
+            border-left: 5px solid #667eea;
+            min-height: 100px;
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+        }
+
+        .result-box.fraud {
+            border-left-color: #f44336;
+            background: #ffebee;
+        }
+
+        .result-box.safe {
+            border-left-color: #4CAF50;
+            background: #f1f8e9;
+        }
+
+        .fraud-status {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .fraud-status.detected {
+            color: #f44336;
+        }
+
+        .fraud-status.safe {
+            color: #4CAF50;
+        }
+
+        .score-bar {
+            background: #ddd;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .score-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50 0%, #FFC107 50%, #f44336 100%);
+            width: 0%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            transition: width 0.5s ease;
+        }
+
+        .reason-list {
+            margin-top: 15px;
+        }
+
+        .reason-item {
+            background: white;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+
+        .reason-item strong {
+            color: #667eea;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .transactions-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .transactions-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .transaction-item {
+            background: #f5f5f5;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border-left: 5px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .transaction-item.fraud {
+            border-left-color: #f44336;
+            background: #ffebee;
+        }
+
+        .transaction-item.safe {
+            border-left-color: #4CAF50;
+            background: #f1f8e9;
+        }
+
+        .transaction-info {
+            flex: 1;
+        }
+
+        .transaction-amount {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .transaction-details {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .transaction-badge {
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            margin-left: 15px;
+        }
+
+        .transaction-badge.fraud {
+            background: #f44336;
+        }
+
+        .transaction-badge.safe {
+            background: #4CAF50;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #f44336;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🚨 Fraud Detection System</h1>
+            <p class="subtitle">Real-time Transaction Fraud Detection with Machine Learning</p>
+            <div class="status" id="serverStatus">Connecting...</div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left: Input Form -->
+            <div class="card">
+                <h2>📝 Analyze Transaction</h2>
+                <form id="transactionForm">
+                    <div class="form-group">
+                        <label for="userId">👤 User ID</label>
+                        <input type="text" id="userId" placeholder="e.g., user789" required value="user789">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="amount">💰 Amount ($)</label>
+                        <input type="number" id="amount" placeholder="e.g., 100" min="0" step="0.01" required value="100">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="merchant">🏪 Merchant Name</label>
+                        <input type="text" id="merchant" placeholder="e.g., Walmart, Amazon" required value="Walmart">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">📦 Category</label>
+                        <select id="category" required>
+                            <option value="">Select category...</option>
+                            <option value="electronics">Electronics</option>
+                            <option value="groceries">Groceries</option>
+                            <option value="entertainment">Entertainment</option>
+                            <option value="travel">Travel</option>
+                            <option value="gas">Gas</option>
+                            <option value="utilities">Utilities</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="location">📍 Location</label>
+                        <input type="text" id="location" placeholder="e.g., New York" value="NYC">
+                    </div>
+
+                    <button type="submit">🔍 Analyze Transaction</button>
+                </form>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Analyzing transaction...</p>
+                </div>
+
+                <div class="error-message" id="errorMessage"></div>
+            </div>
+
+            <!-- Right: Results -->
+            <div class="card">
+                <h2>📊 Results</h2>
+                <div class="result-box" id="resultBox">
+                    <div class="fraud-status" id="fraudStatus"></div>
+                    
+                    <div>
+                        <strong>Fraud Score:</strong>
+                        <div class="score-bar">
+                            <div class="score-fill" id="scoreFill"></div>
+                        </div>
+                        <div id="scoreText" style="text-align: center; color: #666;"></div>
+                    </div>
+
+                    <div style="margin-top: 20px;">
+                        <strong>Risk Level:</strong>
+                        <div id="riskLevel" style="padding: 10px; background: white; border-radius: 5px; margin-top: 8px;"></div>
+                    </div>
+
+                    <div class="reason-list" id="reasons"></div>
+
+                    <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #ddd;">
+                        <strong>Recommendations:</strong>
+                        <div class="reason-list" id="recommendations"></div>
+                    </div>
+
+                    <div style="margin-top: 15px; padding: 12px; background: #f0f0f0; border-radius: 5px;">
+                        <small><strong>Transaction ID:</strong> <span id="transactionId" style="color: #667eea;"></span></small>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <h3>📈 Statistics</h3>
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <div class="stat-number" id="totalTransactions">0</div>
+                            <div class="stat-label">Total Transactions</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-number" id="fraudDetected">0</div>
+                            <div class="stat-label">Fraud Detected</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-number" id="approvedTx">0</div>
+                            <div class="stat-label">Approved</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="transactions-section">
+            <h2>📋 Recent Transactions</h2>
+            <div id="transactionsList"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+
+        // Check server status
+        async function checkServerStatus() {
+            try {
+                const response = await fetch(`${API_URL}/health`);
+                document.getElementById('serverStatus').textContent = '✅ Server Connected';
+                document.getElementById('serverStatus').classList.remove('error');
+            } catch (error) {
+                document.getElementById('serverStatus').textContent = '❌ Server Offline';
+                document.getElementById('serverStatus').classList.add('error');
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('transactionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = {
+                userId: document.getElementById('userId').value,
+                amount: parseFloat(document.getElementById('amount').value),
+                merchant: document.getElementById('merchant').value,
+                category: document.getElementById('category').value,
+                location: document.getElementById('location').value
+            };
+
+            try {
+                document.getElementById('loading').style.display = 'block';
+                document.getElementById('errorMessage').classList.remove('show');
+
+                const response = await fetch(`${API_URL}/transactions/analyze`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayResults(data.data);
+                    loadTransactions();
+                    loadStats();
+                } else {
+                    throw new Error(data.message || 'Error analyzing transaction');
+                }
+            } catch (error) {
+                const errorBox = document.getElementById('errorMessage');
+                errorBox.textContent = '❌ Error: ' + error.message;
+                errorBox.classList.add('show');
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        });
+
+        // Display results
+        function displayResults(data) {
+            const resultBox = document.getElementById('resultBox');
+            const fraudStatus = document.getElementById('fraudStatus');
+            const scoreFill = document.getElementById('scoreFill');
+            const scoreText = document.getElementById('scoreText');
+            const riskLevel = document.getElementById('riskLevel');
+            const reasons = document.getElementById('reasons');
+            const recommendations = document.getElementById('recommendations');
+            const transactionId = document.getElementById('transactionId');
+
+            // Show result
+            resultBox.classList.add('show');
+            resultBox.classList.toggle('fraud', data.isFraud);
+            resultBox.classList.toggle('safe', !data.isFraud);
+
+            // Fraud status
+            fraudStatus.textContent = data.isFraud ? '🚨 FRAUD DETECTED' : '✅ SAFE TRANSACTION';
+            fraudStatus.classList.toggle('detected', data.isFraud);
+            fraudStatus.classList.toggle('safe', !data.isFraud);
+
+            // Score bar
+            const scorePercentage = (data.fraudScore * 100).toFixed(1);
+            scoreFill.style.width = scorePercentage + '%';
+            scoreText.textContent = scorePercentage + '% Risk';
+
+            // Risk level
+            riskLevel.textContent = '🎯 ' + data.riskLevel.toUpperCase();
+            riskLevel.style.fontSize = '1.2em';
+
+            // Reasons
+            reasons.innerHTML = data.reasons.map(r => 
+                `<div class="reason-item">⚠️ ${r}</div>`
+            ).join('');
+
+            // Recommendations
+            recommendations.innerHTML = data.recommendations.map(r => 
+                `<div class="reason-item">💡 ${r}</div>`
+            ).join('');
+
+            // Transaction ID
+            transactionId.textContent = data.transactionId;
+        }
+
+        // Load transactions
+        async function loadTransactions() {
+            try {
+                const response = await fetch(`${API_URL}/transactions`);
+                const data = await response.json();
+
+                if (data.data && Array.isArray(data.data)) {
+                    const list = document.getElementById('transactionsList');
+                    list.innerHTML = data.data.slice(0, 10).map(tx => `
+                        <div class="transaction-item ${tx.isFraud ? 'fraud' : 'safe'}">
+                            <div class="transaction-info">
+                                <div class="transaction-amount">$${tx.amount.toFixed(2)}</div>
+                                <div class="transaction-details">
+                                    ${tx.merchant} • ${tx.category} • ${tx.location || 'Unknown'} • ${new Date(tx.timestamp).toLocaleString()}
+                                </div>
+                            </div>
+                            <div class="transaction-badge ${tx.isFraud ? 'fraud' : 'safe'}">
+                                ${tx.isFraud ? '🚨 Fraud' : '✅ Safe'}
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading transactions:', error);
+            }
+        }
+
+        // Load statistics
+        async function loadStats() {
+            try {
+                const response = await fetch(`${API_URL}/transactions`);
+                const data = await response.json();
+
+                if (data.data && Array.isArray(data.data)) {
+                    const total = data.data.length;
+                    const fraud = data.data.filter(tx => tx.isFraud).length;
+                    const approved = total - fraud;
+
+                    document.getElementById('totalTransactions').textContent = total;
+                    document.getElementById('fraudDetected').textContent = fraud;
+                    document.getElementById('approvedTx').textContent = approved;
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // Initialize
+        checkServerStatus();
+        setInterval(checkServerStatus, 5000);
+        loadStats();
+    </script>
+</body>
+</html>
